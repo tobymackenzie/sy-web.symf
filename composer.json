@@ -13,6 +13,11 @@
 			"TJM\\SyWeb\\": "src"
 		}
 	}
+	,"autoload-dev": {
+		"psr-4": {
+			"TJM\\SyWeb\\Tests\\": "tests"
+		}
+	}
 	,"license": "0BSD"
 	,"require": {
 		"php": ">=7.1"

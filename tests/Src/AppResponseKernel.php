@@ -1,5 +1,5 @@
 <?php
-namespace TJM\SyWeb\Tests;
+namespace TJM\SyWeb\Tests\Src;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;

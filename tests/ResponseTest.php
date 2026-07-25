@@ -1,9 +1,9 @@
 <?php
 namespace TJM\SyWeb\Tests;
 use TJM\SyWeb\App;
+use TJM\SyWeb\Tests\Src\AppResponseKernel;
 use PHPUnit\Framework\TestCase;
 
-require_once(__DIR__ . '/data/AppResponseKernel.php');
 class ResponseTest extends TestCase{
 	static protected $projectPath = __DIR__ . '/tmp';
 	protected App $app;
