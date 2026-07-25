@@ -12,11 +12,11 @@ class ResponseTest extends TestCase{
 		mkdir(self::$projectPath);
 		$this->app = new App([
 			'debug'=> false,
+			'kernel'=> AppResponseKernel::class,
+			'paths'=> [
+				'project'=> self::$projectPath,
+			],
 		]);
-		$this->app
-			->setKernelClass(AppResponseKernel::class)
-			->setPath('project', self::$projectPath)
-		;
 	}
 	public function tearDown(): void{
 		passthru('rm -r ' . __DIR__ . '/tmp*');
