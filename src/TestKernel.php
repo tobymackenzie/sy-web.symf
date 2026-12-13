@@ -8,6 +8,9 @@ use TJM\SyWeb\App;
 class TestKernel extends AppKernel{
 	public function __construct($env = null, $debug = null){
 		global $app;
+		if($env === true){
+			$env = 'test';
+		}
 		if(isset($app) && $app instanceof App){
 			$app->setEnvironment($env);
 			$app->setDebug($debug);
