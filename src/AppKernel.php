@@ -14,7 +14,7 @@ class AppKernel extends Kernel{
 			$env = $appOrEnv;
 			$appOrEnv = new App();
 			$appOrEnv->setEnvironment($env);
-			if($debug){
+			if(isset($debug)){
 				$appOrEnv->setDebug($debug);
 			}
 		}
