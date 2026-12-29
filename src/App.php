@@ -10,7 +10,7 @@ use Symfony\Component\ErrorHandler\Debug;
 
 class App{
 	//--global instance for testing
-	public ?self $global;
+	static public ?self $global;
 	//==config
 	protected array $bundlesList = ['@standard'];
 	//--whether to enable Symfony debugging or not
