@@ -28,7 +28,7 @@ class App{
 
 	//==objects
 	//--console application instance
-	protected Application $consoleApp;
+	protected Application $console;
 	protected Kernel $kernel;
 
 	public function __construct(array $opts = []){
@@ -137,7 +137,7 @@ class App{
 		}
 		return $this->initBundles($bundles);
 	}
-	public function createConsoleApp(){
+	protected function createConsole(){
 		return new Application($this->getKernel());
 	}
 	public function createKernel(?string $class = null, ?array $opts = null, ?bool $debug = null){
@@ -192,7 +192,7 @@ class App{
 		}elseif(!$this->getDebug() && $input->hasParameterOption(['--debug'])){
 			$this->setDebug(true);
 		}
-		$this->getConsoleApp()->run($input);
+		$this->getConsole()->run($input);
 		return $this;
 	}
 
@@ -419,17 +419,17 @@ class App{
 	/*=====
 	==objects
 	=====*/
-	public function getConsoleApp(){
-		if(!$this->hasConsoleApp()){
-			$this->setConsoleApp($this->createConsoleApp());
+	protected function getConsole(){
+		if(!$this->hasConsole()){
+			$this->setConsole($this->createConsole());
 		}
-		return $this->consoleApp;
+		return $this->console;
 	}
-	public function hasConsoleApp(){
-		return (isset($this->consoleApp));
+	protected function hasConsole(){
+		return (isset($this->console));
 	}
-	public function setConsoleApp(Application $consoleApp){
-		$this->consoleApp = $consoleApp;
+	public function setConsole(Application $console){
+		$this->console= $console;
 		return $this;
 	}
 	public function getKernel(){
