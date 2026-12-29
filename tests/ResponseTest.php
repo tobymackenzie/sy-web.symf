@@ -1,7 +1,7 @@
 <?php
 namespace TJM\SyWeb\Tests;
 use TJM\SyWeb\App;
-use TJM\SyWeb\Tests\Src\AppResponseKernel;
+use TJM\SyWeb\Tests\Src\ResponseKernel;
 use PHPUnit\Framework\TestCase;
 
 class ResponseTest extends TestCase{
@@ -12,7 +12,7 @@ class ResponseTest extends TestCase{
 		mkdir(self::$projectPath);
 		$this->app = new App([
 			'debug'=> false,
-			'kernel'=> AppResponseKernel::class,
+			'kernel'=> ResponseKernel::class,
 			'paths'=> [
 				'project'=> self::$projectPath,
 			],

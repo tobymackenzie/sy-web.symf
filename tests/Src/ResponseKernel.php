@@ -5,9 +5,9 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use TJM\SyWeb\AppKernel;
+use TJM\SyWeb\Kernel;
 
-class AppResponseKernel extends AppKernel{
+class ResponseKernel extends Kernel{
 	use MicroKernelTrait;
 	public function __construct($appOrEnv = null, ?bool $debug = null){
 		parent::__construct($appOrEnv, $debug);

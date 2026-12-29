@@ -9,6 +9,8 @@ use Symfony\Component\Debug\Debug as OldDebug;
 use Symfony\Component\ErrorHandler\Debug;
 
 class App{
+	//--global instance for testing
+	public ?self $global;
 	//==config
 	protected array $bundlesList = ['@standard'];
 	//--whether to enable Symfony debugging or not
@@ -18,7 +20,7 @@ class App{
 	//--whether app is being run as a CLI application
 	protected bool $isCli;
 	//--class to use when calling `createKernel()`
-	protected string $kernelClass = 'TJM\SyWeb\AppKernel';
+	protected string $kernelClass = 'TJM\SyWeb\Kernel';
 	//--name of app, as used for logs, front controller, etc
 	protected $name;
 	//--collection of paths to be used in early lifecycle
@@ -39,6 +41,13 @@ class App{
 		if(isset($opts['run']) && $opts['run']){
 			$this->run();
 		}
+	}
+	static public function create(array $opts = []){
+		$app = new self($opts);
+		if(defined('PHPUNIT_COMPOSER_INSTALL')){
+			self::$global = $app;
+		}
+		return $app;
 	}
 	public function set(array $opts = []){
 		if(isset($opts['bundles'])){
@@ -138,7 +147,7 @@ class App{
 		if(!$opts){
 			$opts = $this;
 		}
-		if(is_a($class, 'TJM\SyWeb\AppKernel', true)){
+		if(is_a($class, 'TJM\SyWeb\Kernel', true)){
 			return new $class($opts);
 		}else{
 			return new $class(is_object($opts) ? $opts->getEnvironment() : $opts, $debug ?? $opts->getDebug());

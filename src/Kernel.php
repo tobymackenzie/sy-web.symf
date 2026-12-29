@@ -2,24 +2,27 @@
 namespace TJM\SyWeb;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
-use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\HttpKernel\Kernel as Base;
 use TJM\SyWeb\App;
-class AppKernel extends Kernel{
+class Kernel extends Base{
 	protected App $app;
 	public function __construct($appOrEnv = null, ?bool $debug = null){
-		if(!$appOrEnv){
-			$appOrEnv = new App();
-		}elseif(is_string($appOrEnv)){
-			//--support symfony kernel interface.  We need a better way to go about this.  This is a stopgap
-			$env = $appOrEnv;
-			$appOrEnv = new App();
-			$appOrEnv->setEnvironment($env);
-			if(isset($debug)){
-				$appOrEnv->setDebug($debug);
-			}
+		if($appOrEnv instanceof App){
+			$app = $appOrEnv;
+		}elseif(defined('PHPUNIT_COMPOSER_INSTALL')){
+			$app = App::$global ?? new App();
+		}else{
+			$app = new App();
 		}
-		$this->app = $appOrEnv;
-		parent::__construct($appOrEnv->getEnvironment(), $appOrEnv->getDebug());
+		//--support symfony kernel interface.  We need a better way to go about this.  This is a stopgap
+		if(is_string($appOrEnv)){
+			$app->setEnvironment($appOrEnv);
+		}
+		if(isset($debug)){
+			$app->setDebug($debug);
+		}
+		$this->app = $app;
+		parent::__construct($app->getEnvironment(), $app->getDebug());
 	}
 	public function getCacheDir() :string{
 		return $this->app->getPath('cache.' . $this->getEnvironment());
