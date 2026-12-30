@@ -73,7 +73,7 @@ class App{
 		}
 		//--allow setting our timezone for this request only, unsure if ini would cause problems elsewhere
 		if(isset($opts['timezone']) || isset($opts['tz'])){
-			$this->mergeInPaths($opts['timezone'] ?? $opts['tz']);
+			date_default_timezone_set($opts['timezone'] ?? $opts['tz']);
 		}
 		return $this;
 	}
