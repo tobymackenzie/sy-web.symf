@@ -104,7 +104,7 @@ class App{
 			if(is_object($bundle)){
 				$initedBundles[] = $bundle;
 			}elseif($bundle === '@standard'){
-				$initedBundles = array_merge($initedBundles, $this->initStandardEditionBundles());
+				$initedBundles = array_merge($initedBundles, $this->initStandardBundles());
 			}elseif(class_exists($bundle)){
 				$initedBundles[] = new $bundle();
 			}
@@ -113,29 +113,18 @@ class App{
 	}
 
 	/*
-	Method: initStandardEditionBundles
-	Instantiates Standard Edition bundles and returns them as Array for Symfony's kernel.
+	Method: initStandardBundles
+	Instantiates fairly minimal set of bundles and returns them as Array for Symfony's kernel.  Will only be instatiated if it is installed, so a more minimal setup won't break.
 	*/
-	protected function initStandardEditionBundles(){
-		$bundles = [
-			//--standard
-			//---framework
+	protected function initStandardBundles(){
+		return $this->initBundles([
 			'Symfony\Bundle\FrameworkBundle\FrameworkBundle',
-			//---standard symfony
-			'Symfony\Bundle\SecurityBundle\SecurityBundle',
 			'Symfony\Bundle\TwigBundle\TwigBundle',
 			'Symfony\Bundle\MonologBundle\MonologBundle',
-			'Symfony\Bundle\SwiftmailerBundle\SwiftmailerBundle',
-			'Doctrine\Bundle\DoctrineBundle\DoctrineBundle',
-			'Sensio\Bundle\FrameworkExtraBundle\SensioFrameworkExtraBundle',
-		];
-
-		if(in_array($this->getEnvironment(), ['dev', 'test'])) {
-			$bundles[] = 'Symfony\Bundle\WebProfilerBundle\WebProfilerBundle';
-			$bundles[] = 'Sensio\Bundle\DistributionBundle\SensioDistributionBundle';
-			$bundles[] = 'Sensio\Bundle\GeneratorBundle\SensioGeneratorBundle';
-		}
-		return $this->initBundles($bundles);
+			'TJM\SySite\TJMSySiteBundle',
+			'Symfony\Bundle\DebugBundle\DebugBundle'=> ['dev', 'test'],
+			'Symfony\Bundle\WebProfilerBundle\WebProfilerBundle'=> ['dev', 'test'],
+		]);
 	}
 	protected function createConsole(){
 		return new Application($this->getKernel());
@@ -214,7 +203,7 @@ class App{
 
 	/*
 	Method: processRequest
-	Process a request in the standard edition fashion.
+	Process a web request in the standard edition fashion.
 	Parameters:
 		kernel(KernelInterface): application kernel
 		options(Map):
