@@ -307,17 +307,13 @@ class App{
 					$path = $this->getPath('app') . '/config';
 				break;
 				case 'project':
-					if($this->hasPath('app')){
-						$path = $this->getPath('app') . '/..';
-					}else{
-						$path = ($this->isCli())
-							? exec('pwd')
-							: $_SERVER['DOCUMENT_ROOT'] . '/..'
-						;
-					}
+					$path = ($this->isCli())
+						? exec('pwd')
+						: $_SERVER['DOCUMENT_ROOT'] . '/..'
+					;
 				break;
 				case 'app':
-					$path = $this->getPath('project') . '/app';
+					$path = $this->getPath('project');
 				break;
 				case 'cache':
 					$path = $this->getPath('var') . '/cache';
