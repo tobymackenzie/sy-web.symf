@@ -413,4 +413,15 @@ class App{
 		$this->kernel = $kernel;
 		return $this;
 	}
+
+	//--through access to kernel items
+	public function getContainer(){
+		return $this->getKernel()->getContainer();
+	}
+	public function getParameter(string $name){
+		return $this->getContainer()->getParameter($name);
+	}
+	public function getService(string $name){
+		return $this->getContainer()->get($name);
+	}
 }
