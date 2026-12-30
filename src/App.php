@@ -71,6 +71,10 @@ class App{
 		if(isset($opts['paths'])){
 			$this->mergeInPaths($opts['paths']);
 		}
+		//--allow setting our timezone for this request only, unsure if ini would cause problems elsewhere
+		if(isset($opts['timezone']) || isset($opts['tz'])){
+			$this->mergeInPaths($opts['timezone'] ?? $opts['tz']);
+		}
 		return $this;
 	}
 
