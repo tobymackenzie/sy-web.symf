@@ -32,20 +32,19 @@ class App{
 	protected Kernel $kernel;
 
 	public function __construct(array $opts = []){
-		$opts = array_merge($this->getDefaultOptions(), $opts);
 		$this->set($opts);
 		if(isset($opts['run']) && $opts['run']){
 			$this->run();
 		}
 	}
-	static public function create(array $opts = []){
+	static public function create(array $opts = []): App{
 		$app = new self($opts);
 		if(defined('PHPUNIT_COMPOSER_INSTALL')){
 			self::$global = $app;
 		}
 		return $app;
 	}
-	public function set(array $opts = []){
+	public function set(array $opts = []): App{
 		if(isset($opts['bundles'])){
 			$this->setBundlesList($opts['bundles']);
 		}
@@ -85,7 +84,7 @@ class App{
 	Method: initBundles
 	Instantiates bundles and returns them as Array for Symfony's kernel.  Override to change which bundles are loaded.
 	*/
-	public function initBundles(?array $bundles = null){
+	public function initBundles(?array $bundles = null): array{
 		$initedBundles = [];
 		foreach($bundles ?? $this->bundlesList as $key=> $value){
 			//--allow arrays like symfony 4
@@ -112,7 +111,7 @@ class App{
 	Method: initStandardBundles
 	Instantiates fairly minimal set of bundles and returns them as Array for Symfony's kernel.  Will only be instatiated if it is installed, so a more minimal setup won't break.
 	*/
-	protected function initStandardBundles(){
+	protected function initStandardBundles(): array{
 		return $this->initBundles([
 			'Symfony\Bundle\FrameworkBundle\FrameworkBundle',
 			'Symfony\Bundle\TwigBundle\TwigBundle',
@@ -122,19 +121,12 @@ class App{
 			'Symfony\Bundle\WebProfilerBundle\WebProfilerBundle'=> ['dev', 'test'],
 		]);
 	}
-	protected function enableDebug(){
-		if(class_exists(Debug::class)){
-			Debug::enable();
-		}elseif(class_exists(OldDebug::class)){
-			OldDebug::enable();
-		}
-	}
 
 	/*
 	Method: run
 	Run application
 	*/
-	public function run(array $opts = []){
+	public function run($opts = []){
 		if($this->isCli()){
 			return $this->runConsole($opts);
 		}else{
@@ -169,83 +161,51 @@ class App{
 	Method: runWeb
 	Run web application
 	*/
-	public function runWeb(array $opts = []){
-		if(!$this->isAllowedToRunWeb()){
-			header('HTTP/1.0 403 Forbidden');
-			exit('You are not allowed to access this file. Check App for more information.');
-		}
+	public function runWeb($request = null): Response{
 		if($this->getDebug()){
-			$this->enableDebug();
+			if(class_exists(Debug::class)){
+				Debug::enable();
+			}elseif(class_exists(OldDebug::class)){
+				OldDebug::enable();
+			}
 		}
-		static::processRequest($this->getKernel(), $opts);
-		return $this;
-	}
-
-	/*
-	Method: processRequest
-	Process a web request in the standard edition fashion.
-	Parameters:
-		kernel(KernelInterface): application kernel
-		options(Map):
-			request(Request): specify an alternative request to process
-	*/
-	static public function processRequest(Kernel $kernel, array $opts = []){
-		$request = $opts['request'] ?? Request::createFromGlobals();
-		$response = $kernel->handle($request);
+		$request = $this->getRequest($request);
+		$response = $this->getResponse($request);
 		$response->send();
 		$kernel->terminate($request, $response);
+		return $response;
 	}
-
-	/*
-	Method: getResponse
-	Return response for request or path, mainly for CLI usage
-	-! Do we want to use this for `runWeb()`?
-	*/
-	public function getResponse($request = null) :Response{
+	protected function getRequest($request = null) :Request{
 		if(empty($request)){
 			$request = Request::createFromGlobals();
-		}elseif(is_string($request)){
+		}elseif($request instanceof Request){
+		}else{
 			$request = Request::create($request);
 		}
-		return $this->getKernel()->handle($request);
+		return $request;
+	}
+	/*
+	Method: getResponse
+	Return response for request or path, public mainly for CLI usage
+	*/
+	public function getResponse($request = null): Response{
+		return $this->getKernel()->handle($this->getRequest($request));
 	}
 
 	/*=====
 	==config
 	=====*/
-	/*
-	Method: isAllowedToRunWeb
-	Check if we're allowed to run web.  Override for custom handling.
-	*/
-	protected function isAllowedToRunWeb(){
-		return true;
-	}
-	public function setBundlesList($bundles){
+	public function setBundlesList($bundles): App{
 		$this->bundlesList = $bundles;
 		return $this;
 	}
-	protected function isCli(){
+	protected function isCli(): bool{
 		if(!isset($this->isCli)){
 			$this->isCli = (php_sapi_name() == 'cli');
 		}
 		return $this->isCli;
 	}
-	/*
-	Method: getConfigPath
-	Get path to symfony config file.
-	*/
-	public function getConfigPath(?string $env = null){
-		return $this->getPath('config.' . ($env ?? $this->getEnvironment()));
-	}
-
-	/*
-	Method: getDefaultOptions
-	Get default options for constructor.  Override to set default options.
-	*/
-	protected function getDefaultOptions(){
-		return [];
-	}
-	public function getDebug(){
+	public function getDebug(): bool{
 		if(!isset($this->debug)){
 			if(getenv('APP_DEBUG') !== false){
 				$this->debug = getenv('APP_DEBUG');
@@ -257,11 +217,11 @@ class App{
 		}
 		return $this->debug;
 	}
-	public function setDebug(bool $debug){
+	public function setDebug(bool $debug): App{
 		$this->debug = $debug;
 		return $this;
 	}
-	public function getEnvironment(){
+	public function getEnvironment(): string{
 		if(!isset($this->environment)){
 			if(getenv('APP_ENV') !== false){
 				$this->environment = getenv('APP_ENV');
@@ -275,25 +235,25 @@ class App{
 		}
 		return $this->environment;
 	}
-	public function setEnvironment(string $environment){
+	public function setEnvironment(string $environment): App{
 		$this->environment = $environment;
 		return $this;
 	}
-	public function getKernelClass(){
+	public function getKernelClass(): string{
 		return $this->kernelClass;
 	}
-	public function setKernelClass(string $class){
+	public function setKernelClass(string $class): App{
 		$this->kernelClass = $class;
 		return $this;
 	}
-	public function getName(){
+	public function getName(): ?string{
 		return $this->name;
 	}
-	protected function setName(string $value){
+	protected function setName(string $value): App{
 		$this->name = $value;
 		return $this;
 	}
-	public function addPaths(array $paths){
+	public function addPaths(array $paths): App{
 		foreach($paths as $name=> $path){
 			if(!$this->hasPath($name)){
 				$this->setPath($name, $path);
@@ -301,7 +261,7 @@ class App{
 		}
 		return $this;
 	}
-	public function getPath(string $name){
+	public function getPath(string $name): ?string{
 		if($this->hasPath($name)){
 			return $this->paths[$name];
 		}else{
@@ -356,18 +316,26 @@ class App{
 			}
 		}
 	}
-	public function hasPath(string $name){
+	/*
+	Method: getConfigPath
+	Get path to symfony config file.
+	*/
+	public function getConfigPath(?string $env = null): ?string{
+		return $this->getPath('config.' . ($env ?? $this->getEnvironment()));
+	}
+
+	public function hasPath(string $name): bool{
 		return (isset($this->paths[$name]));
 	}
-	protected function mergeInPaths(array $paths){
+	protected function mergeInPaths(array $paths): App{
 		$this->paths = array_merge($this->paths, $paths);
 		return $this;
 	}
-	public function setPath(string $name, $value){
+	public function setPath(string $name, $value): App{
 		$this->paths[$name] = $value;
 		return $this;
 	}
-	public function setPaths(array $paths){
+	public function setPaths(array $paths): App{
 		$this->paths = $paths;
 		return $this;
 	}
@@ -375,23 +343,23 @@ class App{
 	/*=====
 	==objects
 	=====*/
-	protected function createConsole(){
+	protected function createConsole(): Application{
 		return new Application($this->getKernel());
 	}
-	protected function getConsole(){
+	protected function getConsole(): Application{
 		if(!$this->hasConsole()){
 			$this->setConsole($this->createConsole());
 		}
 		return $this->console;
 	}
-	protected function hasConsole(){
+	protected function hasConsole(): bool{
 		return (isset($this->console));
 	}
-	public function setConsole(Application $console){
-		$this->console= $console;
+	public function setConsole(Application $console): App{
+		$this->console = $console;
 		return $this;
 	}
-	public function createKernel(?string $class = null, ?array $opts = null, ?bool $debug = null){
+	public function createKernel(?string $class = null, ?array $opts = null, ?bool $debug = null): Kernel{
 		if(!$class){
 			$class = $this->getKernelClass();
 		}
@@ -404,23 +372,23 @@ class App{
 			return new $class(is_object($opts) ? $opts->getEnvironment() : $opts, $debug ?? $opts->getDebug());
 		}
 	}
-	public function getKernel(){
+	public function getKernel(): Kernel{
 		if(!$this->hasKernel()){
 			$this->setKernel($this->createKernel());
 		}
 		return $this->kernel;
 	}
-	public function hasKernel(){
+	public function hasKernel(): bool{
 		return (isset($this->kernel));
 	}
-	public function recreateKernel(?array $conf = null, ?string $class = null, ?array $opts = null, ?bool $debug = null){
+	public function recreateKernel(?array $conf = null, ?string $class = null, ?array $opts = null, ?bool $debug = null): Kernel{
 		if(!empty($conf)){
 			$this->set($conf);
 		}
 		$this->setKernel($this->createKernel($class, $opts, $debug));
 		return $this->getKernel();
 	}
-	public function setKernel(Kernel $kernel){
+	public function setKernel(Kernel $kernel): App{
 		$this->kernel = $kernel;
 		return $this;
 	}
