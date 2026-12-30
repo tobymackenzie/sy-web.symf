@@ -52,8 +52,8 @@ class App{
 		if(isset($opts['debug'])){
 			$this->setDebug($opts['debug']);
 		}
-		if(isset($opts['environment'])){
-			$this->setEnvironment($opts['environment']);
+		if(isset($opts['environment']) || isset($opts['env'])){
+			$this->setEnvironment($opts['environment'] ?? $opts['env']);
 		}
 		if(isset($opts['isCli'])){
 			$this->isCli = $opts['isCli'];
