@@ -409,6 +409,13 @@ class App{
 	public function hasKernel(){
 		return (isset($this->kernel));
 	}
+	public function recreateKernel(?array $conf = null, ?string $class = null, ?array $opts = null, ?bool $debug = null){
+		if(!empty($conf)){
+			$this->set($conf);
+		}
+		$this->setKernel($this->createKernel($class, $opts, $debug));
+		return $this->getKernel();
+	}
 	public function setKernel(Kernel $kernel){
 		$this->kernel = $kernel;
 		return $this;
