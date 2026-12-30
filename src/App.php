@@ -33,11 +33,7 @@ class App{
 
 	public function __construct(array $opts = []){
 		$opts = array_merge($this->getDefaultOptions(), $opts);
-
-		//--config
 		$this->set($opts);
-
-		//--operation
 		if(isset($opts['run']) && $opts['run']){
 			$this->run();
 		}
@@ -75,7 +71,6 @@ class App{
 		if(isset($opts['paths'])){
 			$this->mergeInPaths($opts['paths']);
 		}
-
 		return $this;
 	}
 
@@ -87,11 +82,8 @@ class App{
 	Instantiates bundles and returns them as Array for Symfony's kernel.  Override to change which bundles are loaded.
 	*/
 	public function initBundles(?array $bundles = null){
-		if(!$bundles){
-			$bundles = $this->bundlesList;
-		}
 		$initedBundles = [];
-		foreach($bundles as $key=> $value){
+		foreach($bundles ?? $this->bundlesList as $key=> $value){
 			//--allow arrays like symfony 4
 			if(is_string($key) && is_array($value)){
 				if(!in_array($this->getEnvironment(), $value) && $value !== 'all'){
@@ -125,22 +117,6 @@ class App{
 			'Symfony\Bundle\DebugBundle\DebugBundle'=> ['dev', 'test'],
 			'Symfony\Bundle\WebProfilerBundle\WebProfilerBundle'=> ['dev', 'test'],
 		]);
-	}
-	protected function createConsole(){
-		return new Application($this->getKernel());
-	}
-	public function createKernel(?string $class = null, ?array $opts = null, ?bool $debug = null){
-		if(!$class){
-			$class = $this->getKernelClass();
-		}
-		if(!$opts){
-			$opts = $this;
-		}
-		if(is_a($class, 'TJM\SyWeb\Kernel', true)){
-			return new $class($opts);
-		}else{
-			return new $class(is_object($opts) ? $opts->getEnvironment() : $opts, $debug ?? $opts->getDebug());
-		}
 	}
 	protected function enableDebug(){
 		if(class_exists(Debug::class)){
@@ -210,11 +186,7 @@ class App{
 			request(Request): specify an alternative request to process
 	*/
 	static public function processRequest(Kernel $kernel, array $opts = []){
-		if(isset($opts['request'])){
-			$request = $opts['request'];
-		}else{
-			$request = Request::createFromGlobals();
-		}
+		$request = $opts['request'] ?? Request::createFromGlobals();
 		$response = $kernel->handle($request);
 		$response->send();
 		$kernel->terminate($request, $response);
@@ -259,10 +231,7 @@ class App{
 	Get path to symfony config file.
 	*/
 	public function getConfigPath(?string $env = null){
-		if(!$env){
-			$env = $this->getEnvironment();
-		}
-		return $this->getPath('config.' . $env);
+		return $this->getPath('config.' . ($env ?? $this->getEnvironment()));
 	}
 
 	/*
@@ -296,10 +265,8 @@ class App{
 				$this->environment = getenv('SYMFONY_ENV');
 			}elseif(defined(__NAMESPACE__ . '\ENVIRONMENT')){
 				$this->environment = constant(__NAMESPACE__ . '\ENVIRONMENT');
-			}elseif($this->isCli()){
-				$this->environment = 'dev';
 			}else{
-				$this->environment = 'prod';
+				$this->environment = $this->isCli() ? 'dev' : 'prod';
 			}
 		}
 		return $this->environment;
@@ -408,6 +375,9 @@ class App{
 	/*=====
 	==objects
 	=====*/
+	protected function createConsole(){
+		return new Application($this->getKernel());
+	}
 	protected function getConsole(){
 		if(!$this->hasConsole()){
 			$this->setConsole($this->createConsole());
@@ -420,6 +390,19 @@ class App{
 	public function setConsole(Application $console){
 		$this->console= $console;
 		return $this;
+	}
+	public function createKernel(?string $class = null, ?array $opts = null, ?bool $debug = null){
+		if(!$class){
+			$class = $this->getKernelClass();
+		}
+		if(!$opts){
+			$opts = $this;
+		}
+		if(is_a($class, 'TJM\SyWeb\Kernel', true)){
+			return new $class($opts);
+		}else{
+			return new $class(is_object($opts) ? $opts->getEnvironment() : $opts, $debug ?? $opts->getDebug());
+		}
 	}
 	public function getKernel(){
 		if(!$this->hasKernel()){
