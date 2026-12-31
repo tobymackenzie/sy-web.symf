@@ -24,6 +24,7 @@
 		,"symfony/http-kernel": ">=3.0 <7.0"
 	}
 	,"require-dev": {
+		"symfony/console": "<7.0",
 		"symfony/framework-bundle": "<7.0",
 		"tjm/dev": "*"
 	}

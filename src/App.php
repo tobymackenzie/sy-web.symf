@@ -1,7 +1,12 @@
 <?php
 namespace TJM\SyWeb;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Kernel;
@@ -126,24 +131,41 @@ class App{
 	Method: run
 	Run application
 	*/
-	public function run($opts = []){
+	public function run($a = null, $b = null){
 		if($this->isCli()){
-			return $this->runConsole($opts);
+			return $this->runConsole($a, $b);
 		}else{
-			return $this->runWeb($opts);
+			return $this->runWeb($a);
 		}
 	}
-	public function __invoke(array $opts = []){
-		return $this->run($opts);
+	public function __invoke($a = null, $b = null){
+		return $this->run($a, $b);
 	}
 
 	/*
 	Method: runConsole
 	Run console application
 	*/
-	public function runConsole(){
+	public function runConsole($input = null, $output = null): OutputInterface{
+		$output = $this->getConsoleOutput($input, $output ?? null);
+		return $output;
+	}
+	public function getConsoleOutput($input = null, $output = true): OutputInterface{
 		set_time_limit(0);
-		$input = new ArgvInput();
+		if(empty($input)){
+			$input = new ArgvInput();
+		}elseif(is_array($input)){
+			$input = new ArrayInput($input);
+		}elseif(is_string($input)){
+			$input = new StringInput($input);
+		}
+		//--passing `true` to output means we want to capture it in `BufferedOutput` for outside use
+		if($output === true){
+			$output = new BufferedOutput();
+		}
+		if($output instanceof BufferedOutput){
+			$this->getConsole()->setAutoExit(false);
+		}
 		$envArg = $input->getParameterOption(['--env', '-e'], null);
 		if(isset($envArg)){
 			$this->setEnvironment($envArg);
@@ -153,8 +175,8 @@ class App{
 		}elseif(!$this->getDebug() && $input->hasParameterOption(['--debug'])){
 			$this->setDebug(true);
 		}
-		$this->getConsole()->run($input);
-		return $this;
+		$this->getConsole()->run($input, $output);
+		return $output;
 	}
 
 	/*

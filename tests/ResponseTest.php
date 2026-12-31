@@ -1,6 +1,8 @@
 <?php
 namespace TJM\SyWeb\Tests;
+use Symfony\Component\Console\Output\OutputInterface;
 use TJM\SyWeb\App;
+use TJM\SyWeb\Tests\Src\FooCommand;
 use TJM\SyWeb\Tests\Src\ResponseKernel;
 use PHPUnit\Framework\TestCase;
 
@@ -31,5 +33,11 @@ class ResponseTest extends TestCase{
 		$response = $this->app->getResponse('/404');
 		$this->assertStringContainsStringIgnoringCase('Not Found', $response->getContent());
 		$this->assertEquals(404, $response->getStatusCode());
+	}
+	public function testConsole(){
+		$this->app->addCommand(new FooCommand());
+		$out = $this->app->getConsoleOutput('foo -vv');
+		$this->assertEquals("bar\n", $out->fetch());
+		$this->assertEquals(OutputInterface::VERBOSITY_VERY_VERBOSE, $out->getVerbosity());
 	}
 }
