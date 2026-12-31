@@ -194,7 +194,7 @@ class App{
 		$request = $this->getRequest($request);
 		$response = $this->getResponse($request);
 		$response->send();
-		$kernel->terminate($request, $response);
+		$this->getKernel()->terminate($request, $response);
 		return $response;
 	}
 	protected function getRequest($request = null) :Request{
