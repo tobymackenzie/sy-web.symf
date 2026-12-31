@@ -343,6 +343,10 @@ class App{
 	/*=====
 	==objects
 	=====*/
+	public function addCommand(Command $command): App{
+		$this->getConsole()->add($command);
+		return $this;
+	}
 	protected function createConsole(): Application{
 		return new Application($this->getKernel());
 	}
