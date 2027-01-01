@@ -24,8 +24,21 @@ class Kernel extends Base{
 		$this->app = $app;
 		parent::__construct($app->getEnvironment(), $app->getDebug());
 	}
+
+	/*=====
+	==kernel interface
+	=====*/
+	public function registerBundles() :iterable{
+		return $this->app->initBundles();
+	}
 	public function getCacheDir() :string{
 		return $this->app->getPath('cache.' . $this->getEnvironment());
+	}
+	/**
+	 * @return void
+	 */
+	public function registerContainerConfiguration(LoaderInterface $loader){
+		$loader->load($this->app->getConfigPath($this->getEnvironment()));
 	}
 	protected function getKernelParameters() :array{
 		$params = parent::getKernelParameters();
@@ -44,19 +57,5 @@ class Kernel extends Base{
 			$this->rootDir = $this->app->getPath('app');
 		}
 		return $this->rootDir;
-	}
-
-	/*=====
-	==initialization
-	=====*/
-	public function registerBundles() :iterable{
-		return $this->app->initBundles();
-	}
-
-	/**
-	 * @return void
-	 */
-	public function registerContainerConfiguration(LoaderInterface $loader){
-		$loader->load($this->app->getConfigPath($this->getEnvironment()));
 	}
 }
