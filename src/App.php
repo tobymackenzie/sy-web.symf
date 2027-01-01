@@ -283,7 +283,7 @@ class App{
 		}
 		return $this;
 	}
-	public function getPath(string $name): ?string{
+	public function getPath(string $name = 'project'): ?string{
 		if($this->hasPath($name)){
 			return $this->paths[$name];
 		}else{
