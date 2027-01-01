@@ -1,7 +1,7 @@
 <?php
 namespace TJM\SyWeb;
-
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel as Base;
 use TJM\SyWeb\App;
 class Kernel extends Base{
@@ -24,10 +24,16 @@ class Kernel extends Base{
 		$this->app = $app;
 		parent::__construct($app->getEnvironment(), $app->getDebug());
 	}
+	public function getApp(): App{
+		return $this->app;
+	}
 
 	/*=====
 	==kernel interface
 	=====*/
+	protected function build(ContainerBuilder $container){
+		$container->set(App::class, $this->app);
+	}
 	public function registerBundles() :iterable{
 		return $this->app->initBundles();
 	}

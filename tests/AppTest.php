@@ -54,4 +54,8 @@ class AppTest extends TestCase{
 		$this->assertEquals('bar', $app->getEnvironment());
 		$this->assertEquals('America/New_York', date_default_timezone_get());
 	}
+	public function testAppAccessFromKernel(){
+		$app = new App();
+		$this->assertSame($app, $app->getKernel()->getApp());
+	}
 }
