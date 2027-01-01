@@ -307,6 +307,12 @@ class App{
 				case 'cache.env':
 					$path = $this->getPath('cache.' . $this->getEnvironment());
 				break;
+				case 'dist':
+					$path = $this->getPath('var') . '/dist';
+				break;
+				case 'dist.env':
+					$path = $this->getPath('var') . '/dist/' . $this->getEnvironment();
+				break;
 				case 'logs':
 					$path = $this->getPath('var') . '/logs' . ($this->getName() ? '/' . $this->getName() : '');
 				break;
